@@ -16,15 +16,34 @@ aa:
         url: /automation-app/azure-setup/
       - title: "ServiceNow Setup"
         url: /automation-app/servicenow-setup/
+      - title: "Scheduled Processing"
+        url: /automation-app/scheduled-processing/
       - title: "Hybrid Workers"
         url: /automation-app/hybrid-worker/
       - title: "Security Best Practises"
         url: /automation-app/security/
 
-  - title: "Automating"
+  - title: "Automation Workspace"
     children:
+      - title: "Overview"
+        url: /automation-app/workspace/
+      - title: "Dashboard"
+        url: /automation-app/reporting/
       - title: "Runbooks"
         url: /automation-app/runbooks/
+      - title: "Editor Tools"
+        url: /automation-app/editor-tools/
+      - title: "Source Control"
+        url: /automation-app/source-control/
+      - title: "Jobs"
+        url: /automation-app/jobs/
+      - title: "Aliases"
+        url: /automation-app/aliases/
+      - title: "Runtime Environments"
+        url: /automation-app/runtime-environments/
+
+  - title: "Automating"
+    children:
       - title: "Templates"
         url: /automation-app/templates/
       - title: "Variables"
@@ -37,8 +56,8 @@ aa:
         url: /automation-app/flow-designer/
       - title: "Workflow"
         url: /automation-app/workflow/
-      - title: "Reporting"
-        url: /automation-app/reporting/
+      - title: "Import Set Staging"
+        url: /automation-app/import-set-staging/
 
   - title: "Upgrading"
     children:
@@ -87,6 +106,8 @@ ia:
     children:
       - title: "Service Providers"
         url: /integration-app/service-provider/
+      - title: "Heartbeat Monitoring"
+        url: /integration-app/heartbeat-monitoring/
       - title: "Message Types"
         url: /integration-app/message/
       - title: "Message Queue"

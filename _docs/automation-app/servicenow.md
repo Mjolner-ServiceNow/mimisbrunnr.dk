@@ -2,159 +2,183 @@
 layout: single
 title: ServiceNow Setup
 permalink: /automation-app/servicenow-setup/
-last_modified_at: 2022-10-13T08:16:18+01:00
+last_modified_at: 2026-12-01T16:00:10+01:00
 sidebar:
   nav: "aa"
 toc: true
 ---
 
-In this guide we will configure **Automation App** in ServiceNow to be able to connect to Microsoft Azure. To complete this guide you must have the role of **Admin** in ServiceNow.
+In this guide we will configure **Automation App** in ServiceNow to connect to Microsoft Azure. To complete this guide you must have the **admin** role in ServiceNow, and you must have completed the [Microsoft Azure Setup](/automation-app/azure-setup/).
+
+All configuration is done in **Setup** in [Automation Workspace](/automation-app/workspace/).
+
+## Open Setup
+
+Open the **Automation App** in the Navigator of ServiceNow and click on **Automation Workspace**. Then click the **Setup** (wrench) icon in the rail.
+
+![Setup](/assets/images/x_autps_azure_auto_ws_setup.webp)
+
+Setup has four tabs:
+
+- **Applications**: the connections to your Microsoft Entra app registrations.
+- **Tenants**: your Microsoft Entra tenants.
+- **Scheduled imports**: when your Automation Accounts are imported.
+- **Automation Accounts**: settings for each Automation Account.
 
 ## Setup connection to Microsoft Azure
 
-Open the **Automation App** in the Navigator of ServiceNow
+Select the **Applications** tab and click **New application registration**.
 
-![Click on Tenants](/assets/images/x_autps_azure_auto_menu_tenants.webp)
+![New application registration](/assets/images/x_autps_azure_auto_ws_new_application.webp)
 
-Click on **Tenants** and then click on the **New** icon at the top left of the list.
+1. Select an existing **Tenant**, or enable **New tenant** and enter a **Tenant name** and the **Directory (tenant) ID** that you collected in the Azure setup.
+2. Enter the **Application (client) ID**.
+3. Select the **Authentication method**. See below.
+4. Click **Save**.
 
-![Insert new tenant](/assets/images/x_autps_azure_auto_add_tenant.webp)
-
-Enter a meaningful name of your tenant and add the Tenant ID that we have collected in the Azure setup section of this guide. Right click on the top grey bar and select **Save**.
-
-If you have more than one tenant repeat this step for each tenant.
-
-
+Repeat this step for each app registration you want to connect. You can also create tenants on their own from the **Tenants** tab.
 
 ### Authenticate using a Secret
 
-If you wish to authenticate using a secret you need follow this step. If you wish to use a certificate instead, you can skip to the next section.
-
-![Click on new application](/assets/images/x_autps_azure_auto_applications.webp)
-
-Next click the **New** button in the **Applications** related list of the **Tenant** record.
-
-![Insert new application](/assets/images/x_autps_azure_auto_add_application.webp)
-
-Now we need to use the Application ID and secret that we optained in the previous chapter.
-
-1. Give your application a meaningful name. 
-2. Input the Application ID.
-3. Select **Client secret**.
-4. Paste in your secret.
-
-Repeat this step if you need to setup more than one application.
+Select **Client secret** as **Authentication method** and paste in the secret that you created in Azure.
 
 ### Authenticate using a Certificate
 
-If you completed the above step and wish to authenticate with a secret, you can skip this section.
+Automation App does not create keystore records or upload keystore files. Before you configure the application, a ServiceNow administrator must create the Java Key Store record and upload the JKS file you created in the Azure setup using ServiceNow's native Certificates administration. See [Create the Java Key Store record](#create-the-java-key-store-record) below.
 
-To authenticate using a certificate we first need to upload the certificate that we created in the previouschapter.
+Then select **Java keystore (certificate)** as **Authentication method**.
 
-![Click on new application](/assets/images/x_autps_azure_auto_add_certificate1.webp)
+1. Select the existing **Java keystore**.
+2. Enter the **Certificate entry name (alias)** and the **Keystore password** as required.
 
-Navigate to **System Definition** -> **Certificates**.
+> Notice: Saved secrets and passwords are never shown again. Leave the field empty when you edit an application to keep the saved value.
 
-![Click on new application](/assets/images/x_autps_azure_auto_add_certificate2.webp)
+### Create the Java Key Store record
 
-Click the **New** button in the upper right corner of the list.
+A ServiceNow administrator creates the keystore in the native Certificates module, for example **System Definition** -> **Certificates**:
 
-![Click on new application](/assets/images/x_autps_azure_auto_add_certificate3.webp)
+1. Click **New** and enter a **Name** for the keystore.
+2. Select **Java Key Store** as **Type** and enter the keystore password.
+3. Attach the JKS file to the record and save it.
 
-1. Give the certificate a meaningful name.
-2. Set the **Type** to **Java Key Store**.
-3. CLick on the attachment handler.
+If your JKS file contains PKCS12 data, which is the case for files created with newer versions of keytool, ServiceNow may need an instance-wide MIME type mapping before it accepts the file. See [Keystore MIME configuration](#keystore-mime-configuration) below.
 
-Locate the JKS file that we generated in the previous chapter and attach it to the revord.
+The keystore and its attachment are managed by your organization. They are not removed when Automation App is uninstalled. Before you remove them manually, review whether other integrations use them and whether retention requirements apply.
 
-![Click on new application](/assets/images/x_autps_azure_auto_add_certificate4.webp)
+### Keystore MIME configuration
 
-1. Verify that the JKS file is now attached.
-2. Fill in the password that you selected in the previous chapter in the **Key store password** field.
-3. Click **Validate Stores/Certificates**.
+PKCS12 keystores with a `.jks` filename may require an instance-wide MIME mapping. Automation App does not create or modify system properties and never disables MIME validation.
 
-You should now get a verification that you have created a valid key store.
+#### Administrator setup
 
-![Click on new application](/assets/images/x_autps_azure_auto_applications.webp)
+A ServiceNow administrator must complete these steps before uploading the keystore:
 
-Navigate back to the tenant record and click the **New** button in the **Applications** related list.
+1. Open the System Properties (`sys_properties`) list and search for `glide.security.mime_type.extension_mapping`.
+2. If the property does not exist, select the **Global** application and create a **String** property with:
+   - **Name:** `glide.security.mime_type.extension_mapping`
+   - **Value:** `jks=application/x-x509-key; format=der`
+3. If the property already exists, preserve its other comma-separated mappings. Add the required entry only after reviewing any existing `jks` mapping. Do not create duplicate properties or duplicate/conflicting `jks` entries.
+4. Verify that the property belongs to **Global**. Conflicting mappings, duplicate properties or wrong-scope records require manual administrator review; the app will not overwrite, move or delete them.
+5. Keep `glide.security.file.mime_type.validation` enabled (`true`). Never disable it to make an upload succeed.
 
-![Insert new application](/assets/images/x_autps_azure_auto_add_application_cert.webp)
+#### Instance-wide impact
 
-1. Give your application a meaningful name. 
-2. Input the Application ID.
-3. Select **Java key store (certificate)**.
-4. Select the Java key store you uploaded in the previous step and key in the **entry name** and **key store password**.
-5. Click **Submit**.
+This mapping persists independently of Automation App and affects every `.jks` upload on the instance, including genuine JKS containers. Review compatibility with other integrations and preserve unrelated mappings.
 
-Repeat this step if you need to setup more than one application.
+The mapping does not convert keystore formats or validate passwords, aliases or cryptographic contents. The app does not remove customer-managed mappings on uninstall.
+
+#### Restore MIME validation
+
+If MIME validation was disabled by an earlier release or another process, have an administrator investigate and restore the approved security configuration through normal change control. The app does not change it automatically.
 
 ## Test connection
 
-To test that the connection works, open the application record that you just created and click the **Test connection** button in the upper right corner.
+Open the application and click **Test connection**.
 
-![Open test connection dialogue](/assets/images/x_autps_azure_auto_test_connection1.webp)
+![Test connection result](/assets/images/x_autps_azure_auto_ws_test_connection.webp)
 
-A new window opens. Click the **Test connection** button.
+You should now see that the connection was successful with HTTP status 200.
 
-![Test connection result](/assets/images/x_autps_azure_auto_test_connection2.webp)
-
-You should now get a **Connection successful. Return code 200**.
-
-If you do not get this, you need to revisit the data that you have entered and ensure that you have given sufficient access to the application in Azure.
+If you do not, the result shows the HTTP status and the error returned by Microsoft. Review the data you have entered and make sure that the app registration has been given sufficient access in Azure.
 
 ## Configure the scheduled import
 
-By default a scheduled import will automatically be created to run once a day. The import job will do a delta import making sure that your instance is up to date with the latest changes to Runbooks, Hybrid Worker Groups etc. You can however adjust how often this import job is run to fit your specific needs or run the import ad hoc when needed.
+When you save an application, a scheduled import is automatically created that runs once a day. The import keeps your instance up to date with the latest changes to Runbooks, runtime environments, Hybrid Worker Groups etc.
 
-![Click on Scheduled import](/assets/images/x_autps_azure_auto_menu_scheduled_import.webp)
+Select the **Scheduled imports** tab to see the scheduled imports, and click **Open schedule** to change when and how often the import runs. It is recommended to run the import daily.
 
-Open the module **Scheduled Import** in the Application Navigator.
+This schedule is separate from the [stored-inventory assessment and event-queue processors](/automation-app/scheduled-processing/).
 
-Select a time for importing of Azure Automation resources that fits your ServiceNow environment. It is recommended to have this run daily. Click "Execute Now" to do an ad hoc import to verify that everything works as expected.
+![Scheduled imports](/assets/images/x_autps_azure_auto_ws_scheduled_imports.webp)
 
-### Select what is imported per Automation Account
+To import an Automation Account right away, see [Import now](#import-now) below.
 
-You can configure what is imported per Automation Account.
+## Automation Account settings
 
-![Navigate to Automation Accounts](/assets/images/x_autps_azure_auto_menu_automation_accounts.webp)
+Select the **Automation Accounts** tab to see all imported Automation Accounts with their discovery state and when they were last imported. Click **Settings** next to an Automation Account to configure it.
 
-Navigate to **Automation App** -> **Automation Accounts** from the navigation menu.
+![Automation Account settings](/assets/images/x_autps_azure_auto_ws_account_settings.webp)
 
-Select the Automation Account that you wish to configure from the list and open it.
+Change the settings and click **Save settings**.
 
-![Configure import settings](/assets/images/x_autps_azure_auto_aa_import_settings.webp)
+### Select what is imported
 
-Select the **Import** tab and select or deselect any asset that you do not wish to import.
+Under **Discovery** select what is imported from the Automation Account:
 
-> If you do not enable **Import Jobs** only the jobs created from the current ServiceNow instance will be shown. This is the recommended setup.
+- Import User Hybrid Worker Groups
+- Import System Hybrid Worker Groups
+- Import Certificates
+- Import Modules
+- Import Credentials
+- Import Variables
+- Import Jobs
 
-## Configure Archiving
+Runbooks and runtime environments are always imported.
 
-The purpose of archiving in the Automation App is to enable you to keep as much history as possible while minimizing the time that sensitive data is stored.
+> If you do not enable **Import Jobs**, only jobs created from the current ServiceNow instance are shown. This is the recommended setup.
 
-All jobs in Microsoft Azure Automation are per default deleted after 30 days. All jobs that are in the Automation App in ServiceNow are however per default never deleted to enable you to do detailed reporting on your automation success.
+**Stage imported data for customer transforms** copies the imported data to import set tables, so you can use it in your own integrations, for example to populate the CMDB. Read more in [Import Set Staging](/automation-app/import-set-staging/).
 
-If you wish to archive your jobs, you can do so by navigating to the Automation Account that you wish to enable archiving for.
+### Import now
 
-![Enable archiving](/assets/images/x_autps_azure_auto_enable_archiving.webp)
+Click **Import now** and confirm to import the Automation Account immediately. The page shows the progress of the import.
 
-Select the **Archiving** tab and check the **Enable Archiving** field. Next select the time before a job is archived.
+### Configure Archiving
 
-When a job is archived the job record is retained, but all input and output data from the job is removed. This way you can continue to report on your automation success, while any potentially sensitive data in the input or output of the job securely removed.
+The purpose of archiving in the Automation App is to enable you to keep as much history as possible while minimising the time that sensitive data is stored.
+
+All jobs in Microsoft Azure Automation are by default deleted after 30 days. Jobs in Automation App in ServiceNow are by default never deleted, so you can do detailed reporting on your automation success.
+
+Under **Archiving**, select **Enable archiving** and enter the number of days before a job is archived in **Archive after days**.
+
+When a job is archived the job record is retained, but all input and output data from the job is removed. This way you can continue to report on your automation success, while potentially sensitive data in the input or output of the job is removed.
+
+### Debugging
+
+Select **Enable debugging** under **Debugging** to write detailed logs for the Automation Account. Only enable this while troubleshooting.
+
+### Repositories
+
+Click **Repositories** next to an Automation Account to connect it to GitHub or Azure DevOps. Read more in [Source Control](/automation-app/source-control/).
+
+## Remove a connection
+
+To remove a connection to Azure, open the application on the **Applications** tab, click **Remove connection** and confirm. The connection and all data imported through it are removed from ServiceNow. Nothing is changed in Azure.
 
 ## Automation App Roles
 
-The Automation App comes with 3 roles with different access level to data and functionality of the app.
+Automation App comes with three roles with different levels of access to data and functionality.
 
-x_autps_azure_auto.read_only is the least privileged role and can only read jobs and their output.
+| Role | Access |
+| --- | --- |
+| x_autps_azure_auto.read_only | The least privileged role. Can only read jobs and their output. |
+| x_autps_azure_auto.user | Can open Automation Workspace and work with Runbooks, jobs, aliases and other assets. Cannot create, modify or remove applications, tenants or repository connections. |
+| x_autps_azure_auto.admin | Includes the x_autps_azure_auto.user role, and can also create, modify and remove applications, tenants, repository connections and module health rules. |
 
-x_autps_azure_auto.user role can contribute to the data in the app. The role gives access to the creation, modification and termination of Runbooks and other assets. The role does not give access to creation, modification or termination of Applications or Tenants.
+What a user can do with a Runbook also depends on the permissions the Azure app registration has. See [Azure permissions in the workspace](/automation-app/workspace/#azure-permissions-in-the-workspace).
 
-x_autps_azure_auto.admin role includes the x_autps_azure_auto.user role, but also adds access to creation, modification or termination of Applications and Tenants.
+## Domain Separation
 
-## Domain Seperation
+This app has full support for Domain Separation. The domain of Automation Accounts, Runbooks etc. follows the domain of the Application record that imported or created it.
 
-This app has full support for Domain Separation. The domain of Automation Accounts, Runbooks etc. will follow the domain of the Application record that imported or created it.
-
-For security reasons the app will default to not allow any data in the global domain, but will instead create data in the default domain, if no domain is specified. If you wish to add an application in the global domain, you can do so by setting the value of the system property **x_autps_azure_auto.allow_global_domain_data** to **true**.
+For security reasons the app does not allow any data in the global domain by default. Instead it creates data in the default domain if no domain is specified. If you want to add an application in the global domain, set the system property **x_autps_azure_auto.allow_global_domain_data** to **true**.

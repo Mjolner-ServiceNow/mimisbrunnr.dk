@@ -3,7 +3,7 @@ layout: single
 title: Automation App
 excerpt: "Unlock full integration of Microsoft Azure Automation into your ServiceNow instance"
 permalink: /automation-app/
-last_modified_at: 2022-10-12T16:36:18-04:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: false
@@ -25,14 +25,18 @@ If your organization is already familiar with Microsoft Orchestration or Azure A
 - Improve productivity
 - Works in on-premis, all cloud and hybrid scenarios
 
-### Technical feature
-- Import existing Automation Accounts, Runbooks and Jobs into ServiceNow.
-- Create, edit and publish your Runbooks directly from ServiceNow.
-- Support for both PowerShell, Python2 and Phyton3 scripting with syntax highlighting.
+### Technical features
+- [Automation Workspace](/automation-app/workspace/): one ServiceNow workspace for Runbooks, jobs, aliases, runtime environments, reporting and setup.
+- Import existing Automation Accounts, Runbooks, runtime environments and Jobs into ServiceNow.
+- Create, edit, test and publish your Runbooks directly from ServiceNow, with code completion for PowerShell cmdlets and parameters.
+- Support for PowerShell and Python Runbooks and Azure Automation Runtime Environments.
+- Pull Runbook code from GitHub or Azure DevOps into the editor.
+- Spot deprecated and retired modules with module and cmdlet health.
 - Full Hybrid Work Group support, enabling you to run your jobs on any Hybrid Worker in your infrastructure.
 - Initiate Jobs directly from the ServiceNow UI.
 - Follow up on progress of Jobs running in Azure from ServiceNow.
 - Capture Job output and incorporate it in your workflows and/or scripts.
 - Easily include Runbooks in your existing Workflows using standard ServiceNow Workflow editor.
-- Full support for ServiceNow Flow Designer.
+- Full support for ServiceNow Flow Designer, including aliases that map to a different Runbook on each instance.
+- Stage your Azure Automation inventory for your own IntegrationHub ETL integrations.
 - Full support for Domain Seperation.

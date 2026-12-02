@@ -2,60 +2,54 @@
 layout: single
 title: Azure Automation Certificates
 permalink: /automation-app/certificates/
-last_modified_at: 2023-01-10T08:16:18+01:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
 ---
 
-Azure Automation Certificates are a powerfull and secure way to store certificates in your Automation Account. The certificates can then be access from multiple Runbooks and centrally managed using **Automation App** and/or the **Azure Portal**
+Azure Automation Certificates are a powerful and secure way to store certificates in your Automation Account. The certificates can be accessed from multiple Runbooks and centrally managed using **Automation App** and/or the **Azure Portal**.
+
+You work with certificates from the [Editor Tools](/automation-app/editor-tools/) panel in the Runbook editor in Automation Workspace.
 
 ## Create a new certificate
 
-You have two options for creating a new Certificate using Runbook Manager.
+1. Open a Runbook in [Runbook Manager](/automation-app/runbooks/) and click **Editor tools**.
+2. Select the **Certificates** category and click **Create certificate**.
+3. Enter a **Name** and an optional **Description**.
+4. Under **Certificate file**, select a .cer, .der or .pem file.
+5. Enable **Exportable** if the certificate should be exportable in Azure.
+6. Click **Create certificate**.
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_add_certificate0.webp)
+![Create a certificate](/assets/images/x_autps_azure_auto_ws_create_certificate.webp)
 
-From the main menu of Runbook Manager navigate to **Certificates** and click on **Create new**.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_add_certificate5.webp)
-
-Alternatively you can obtain the same by clicking on **Certificate** if you have an open Runbook and then click on **Create new**.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_add_certificate6.webp)
-
-In either case a modal will appear in which you can fill in the information around your Certificate.
+The certificate is uploaded to Azure. The file is not stored in ServiceNow.
 
 ## Accessing a Certificate
 
-Accessing a Certificate in a Runbook is very useful. The easiest way to do so is by using the menu to the left.
+1. Open **Editor tools** and select the **Certificates** category.
+2. Expand the certificate you need.
+3. Click **Insert** next to **Get-AutomationCertificate** to insert the command at your cursor.
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_get_certificate.webp)
+Assign the result to a PowerShell variable, for example:
 
-1. Click on the certificate that you would to get and click on **Get-AutomationCertificate**. This will copy a snippet to your clipboard.
-2. Write a variable name and an equal sign, eg. "$cert = ".
-3. Paste in the snippet from your clipboard.
+```powershell
+$cert = Get-AutomationCertificate -Name "MyCertificate"
+```
 
 ## Updating a Certificate
 
-You can update the descrition af a certificate from the UI.
+You can update the description of a certificate:
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_certificate0.webp)
+1. Open **Editor tools**, select the **Certificates** category and expand the certificate.
+2. Click **Modify**.
+3. Update the **Description** and click **Update Azure asset**.
 
-Click on the pencil next to the certificate you wish to edit.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_certificate1.webp)
-
-Update the value and click on **Update**.
+To replace the certificate itself, delete it and create it again with the same name.
 
 ## Delete a Certificate
 
-It is possible to delete a Certificate that you no longer need.
+1. Open **Editor tools**, select the **Certificates** category and expand the certificate.
+2. Click the trash icon next to **Modify** and confirm.
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_certificate0.webp)
-
-Click on the pencil icon next to the Certificate you wish to delete.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_certificate1.webp)
-
-Click the **Delete** button.
+> Notice: Runbooks that use the certificate will fail when they run until the certificate is created again.

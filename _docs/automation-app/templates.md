@@ -3,7 +3,7 @@ layout: single
 title: Templates
 excerpt: "Instructions for how to setup access and create needed assets in Microsoft Azure"
 permalink: /automation-app/templates/
-last_modified_at: 2022-10-24T16:36:18+01:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
@@ -12,7 +12,7 @@ toc: true
 
 At Mjølner we want to give you the best possible start to your automations. Thus, we have made several templates available for different technologies that you can use free of charge.
 
-With Runbook Manager you have access to this ever-increasing list of Runbook Templates that you can use to fast track your automation project.
+With Runbook Manager in [Automation Workspace](/automation-app/workspace/) you have access to this ever-increasing list of Runbook Templates that you can use to fast track your automation project.
 
 In the previous section we saw how we could [Create a Runbook](/automation-app/runbooks/#create-a-runbook). In the below we will apply a template to a blank Runbook, but you can apply a Template to any existing Runbook of your choosing.
 
@@ -20,20 +20,20 @@ In the previous section we saw how we could [Create a Runbook](/automation-app/r
 
  Locate the Runbook that you wish to apply the Template to in the list of Runbooks and click on it to open it.
 
-> Notice: You can only edit Runbooks with Runbook type "PowerShell" or "Python" in ServiceNow.
+> Notice: You can only edit PowerShell and Python Runbooks in ServiceNow.
 
-If the Runbook is not already in edit mode, click the "Edit" button in the upper right corner to edit the Runbook. If the runbook is already in edit mode, the "Edit" button will not be visible.
+If the Runbook is published, click **Edit** to create a draft. See [Edit a Runbook](/automation-app/runbooks/#edit-a-runbook).
 
-![Put Runbook in Edit Mode](/assets/images/x_autps_azure_auto_create_runbook2.webp)
+Next locate the template that you want to apply:
 
-Next locate the template that you wish to apply by clicking on **Templates** in the menu to the left. In this example we will use the **DocuSign** -> **New Envelope**. Once you click on a template the template will be copied to your clipboard.
+1. Select the code in the editor that the template should replace, or place your cursor where it should be inserted.
+2. Click **Editor tools** and select the **Templates** category.
+3. Find the template, for example **DocuSign** -> **New Envelope**. You can search by category name.
+4. Click **Insert**.
 
-![Apply a Template](/assets/images/x_autps_azure_auto_add_template.webp)
+![Apply a Template](/assets/images/x_autps_azure_auto_ws_add_template.webp)
 
-1. Click on Templates
-2. Click on DocuSign
-3. Click on New Envelope
-4. Mark the code of your Runbook and then paste in the template from your clipboard
+The template is inserted into your draft. Click **Save draft** to save it.
 
 You can now start to modify the template to make it fit to your needs.
 

@@ -1,47 +1,71 @@
 ---
 layout: single
 title: Runbooks
-excerpt: "Instructions for how to setup access and create needed assets in Microsoft Azure"
+excerpt: "Create, edit, test, publish and run Azure Automation Runbooks from Automation Workspace"
 permalink: /automation-app/runbooks/
-last_modified_at: 2022-10-24T16:36:18+01:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
 
 ---
 
-With Runbook Manager you can easily work with Runbooks directly from ServiceNow. All code will be saved on your Azure Automation Account and expected input parameters etc. in ServiceNow will be automatically kept up to date.
+With **Runbook Manager** in [Automation Workspace](/automation-app/workspace/) you can work with Runbooks directly from ServiceNow. All code is saved in your Azure Automation Account, and the expected input parameters etc. are automatically kept up to date in ServiceNow.
 
-You can also work with Runbooks using the Azure Portal or an editor like Visual Studio Code. If you do so, make sure that you run the scheduled import to inform ServiceNow of any changes to the edited Runbooks.
+You can also work with Runbooks using the Azure Portal or an editor like Visual Studio Code. If you do, the scheduled import will inform ServiceNow of the changes. Before a job is started, Automation App also checks the Runbook's current parameters in Azure, so a job is never started with outdated input. You can also keep your Runbook code in Git and pull it into the editor. See [Source Control](/automation-app/source-control/).
+
+## The list of Runbooks
+
+Click the **Runbook Manager** (code) icon in the rail to open the list of Runbooks.
+
+![List of Runbooks](/assets/images/x_autps_azure_auto_ws_runbooks.webp)
+
+At the top you see the number of Runbooks in total, and how many are **Published**, **In edit** and **New**.
+
+Use the filters to narrow the list:
+
+- **Automation Account** limits both the numbers at the top and the list to a single Automation Account.
+- **Search runbooks** finds Runbooks by name or Automation Account.
+- **Type** and **State** narrow the list.
+
+For each Runbook the list shows:
+
+| Column | Description |
+| --- | --- |
+| State | **Published**, **Edit** or **New**. |
+| Expected runtime | The average duration of the Runbook's completed jobs over the last 30 days. |
+| Last completion | When ServiceNow last registered a completed job for the Runbook. |
+| Last failure | When ServiceNow last registered a failed job for the Runbook. |
+| Azure modified | When the Runbook was last modified in Azure. Changes that are only saved as a draft may not update this value. |
+
+Hover over a value, or move to it with the keyboard, to see a description. Click the **Open** (eye) icon at the end of a row to open the Runbook.
 
 ## Create a Runbook
 
-To create a new Runbook open "Runbook Manager". Notice that Runbook Manager will open in a new tab or window.
+Click **Create Runbook** above the list.
 
-![Open Runbook Manager](/assets/images/x_autps_azure_auto_menu_runbooks.webp)
+![Create Runbook](/assets/images/x_autps_azure_auto_ws_create_runbook.webp)
 
-Ensure that you have selected the correct Automation Account for your Runbook. Then click the "Create new" button in the lower left corner.
+1. Select the **Automation Account** for your Runbook. If you have already filtered the list to an Automation Account, it is selected for you.
+2. Select a **Runtime Environment**. The list shows the runtime environments discovered in the Automation Account with their language and version, for example *PowerShell-7.2* or *Python-3.10*. PowerShell 5.1, PowerShell 7.x and Python 3 are supported.
+3. Enter a **Runbook name**, for example "Hello-World", and optionally a **Description**.
+4. Click **Create Runbook**.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_create_runbook0.webp)
+The Runbook is created in Azure as a new, empty draft and opens in the editor. Azure may add a default header, for example `#!/usr/bin/env python` for Python Runbooks.
 
-For this demonstration will set the name to "Hello-World" and "Runbook type" to "PowerShell". Once this is done, click the "Create" button. This will send the request to your Azure Automation Account for creation of the Runbook.
-Once the Runbook has been created it will appear in the list of Runbooks.
-
-![Select Automation Account](/assets/images/x_autps_azure_auto_create_runbook1.webp)
-
-Please allow for a few seconds for this to happen. The new Runbook will now appear in the list of runbooks.
+> Notice: If a runtime environment is missing from the list, run an import of the Automation Account from [Setup](/automation-app/servicenow-setup/#configure-the-scheduled-import). Read more in [Runtime Environments](/automation-app/runtime-environments/).
 
 ## Edit a Runbook
 
-Locate the Runbook that you wish to edit in the list of Runbooks and click on it to open it.
+Open the Runbook from the list. A published Runbook is shown read-only.
 
-> Notice: You can only edit Runbooks with Runbook type "PowerShell" or "Python" in ServiceNow.
+> Notice: You can only edit PowerShell and Python Runbooks in ServiceNow. Graphical Runbooks are shown read-only.
 
-If the Runbook is not already in edit mode, click the "Edit" button in the upper right corner to edit the Runbook. If the runbook is already in edit mode, the "Edit" button will not be visible.
+Click **Edit**. Azure will now create a draft of the Runbook, or reuse the draft if one already exists. Wait until the editor becomes editable. Entering edit mode never publishes anything.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_create_runbook2.webp)
+![Edit a Runbook](/assets/images/x_autps_azure_auto_ws_editor.webp)
 
-In the editor we will now enter the PowerShell code that we wish Azure Automation to execute when we start a new Job from the Runbook. Here is some sample code, that we will use in as an example:
+In the editor we will now enter the PowerShell code that we want Azure Automation to run when we start a new Job from the Runbook. Here is some sample code that we will use as an example:
 
 ```powershell
 Param(
@@ -63,56 +87,87 @@ try {
 }
 ```
 
-In the above example we require one input which is of type "string". We then set the error action preference of the runbook to stop to ensure that PowerShell will stop processing if an error is thrown. We then wrap our code into a try, catch and finally block. This is not mandatory, but it makes managing the Runbook easier and is recommended.
+In the above example we require one input which is of type "string". We set the error action preference of the Runbook to stop, so PowerShell stops processing if an error is thrown. We then wrap our code in a try, catch and finally block. This is not mandatory, but it is recommended because it makes the Runbook easier to manage.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_create_runbook3.webp)
+We use Write-Verbose and Write-Output. For a complete list of output streams and how to use them, refer to the Azure Automation documentation. Notice that we output an object as JSON. This makes it easier to handle the output in ServiceNow once the job has completed.
 
-In the above we use Write-Verbose and Write-Output. For a complete list of output streams and how to use them, please refer to the Azure Automation documentation. Notice that we output an object as JSON. This makes it easier for us to handle the output in ServiceNow once the job has completed.
+While you type in a PowerShell Runbook, the editor suggests cmdlet names, and after a cmdlet and a dash it suggests the cmdlet's parameters. Use the [Editor Tools](/automation-app/editor-tools/) to insert cmdlets, variables, credentials, certificates, other Runbooks and templates.
 
-Once you are satisfied with the content of your Runbook click the "Publish" button. This will publish the Runbook in Azure with the content that you have just provided.
+### Save the draft
 
-> Notice: It is only when you click "Publish" that the Runbook will be updated in Azure. You can thus "Save" the Runbook as you work on it without affecting the published version of the Runbook in Azure until you do not click the "Publish" button.
+Click **Save draft** to save your changes to the draft in Azure. Saving does not publish the Runbook or start a job.
 
-Once you are happy with the changes click "Publish" to publish the Runbook again.
+> Notice: **Test draft**, **Publish** and **Refresh** are disabled while you have unsaved changes. Save your draft first.
+
+### Compare with the published version
+
+Click **Compare** to see the published version and your current draft side by side. The comparison includes changes you have not saved yet. Nothing is saved or published when you compare.
+
+![Compare draft and published version](/assets/images/x_autps_azure_auto_ws_compare.webp)
 
 ## Test a Runbook
 
-You can test a Runbook before you publish it. While the Runbook is in edit mode click the "Test" button and fill out your test input. If you wish to test you code on a Hybrid Worker make sure to select a Hybrid Worker Group. Click on "Create" to start the test
+You can test the draft of a Runbook before you publish it.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_test_runbook0.webp)
+1. Save your draft.
+2. Click **Test draft**.
+3. Fill out the input parameters. Required parameters are marked.
+4. Under **Run on**, select **Azure** or a **Hybrid Worker Group**.
+5. Click **Run test**.
 
-A new tab will open and display the output from the test job that you have just created. The progress will be monitored so there is no need to manually refresh the page.
+![Test a draft](/assets/images/x_autps_azure_auto_ws_test_runbook.webp)
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_test_runbook1.webp)
+The job view opens and shows the progress of the test job. It refreshes every five seconds until the job has finished.
 
-The **Input** section will show the parameters that you submitted to the job. The **Output** section will display all output from the job as it executes. The **Extracted output variables** will parse the output and search for any JSON formatted text and create this as output variables.
+![Test job output](/assets/images/x_autps_azure_auto_ws_test_output.webp)
 
-Outputting JSON is the recommended way of working with output and will make it easier for you when constructing your flows or workflows in ServiceNow.
+The **Input** section shows the parameters that were submitted to the job. The **Output** section shows all output streams from the job. **Extracted output variables** shows the JSON values found in the output as output variables.
 
-You can easily get back to the Runbook to make any modifications by closing the tab.
+Outputting JSON is the recommended way of working with output and makes it easier to build your flows in ServiceNow.
 
-> Notice: A test job will execute the code that you are testing. Any potential effect on other systems needs to be manually rolled back.
+Click **Editor** to return to the draft.
+
+> Notice: A test job runs your code for real. Any effect on other systems must be rolled back manually. Avoid running several tests of the same Runbook at the same time.
+
+## Publish a Runbook
+
+When you are satisfied with the draft, click **Publish** and confirm. This makes the saved draft the active version that is used for all future jobs. Publishing does not start a job.
+
+![Publish a Runbook](/assets/images/x_autps_azure_auto_ws_publish.webp)
+
+> Notice: It is only when you publish that the Runbook used by jobs is updated in Azure. You can save the draft as often as you like without affecting the published version.
 
 ## Run a Runbook
 
-Running a Runbook, also reffered to as starting af "job" can be easily done using Runbook Manager.
+Running a Runbook, also referred to as starting a "job", can be done directly from the editor of a published Runbook.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_run_runbook0.webp)
+1. Open the Runbook and click **Run**.
+2. Fill out the input parameters.
+3. Under **Run on**, select **Azure** or a **Hybrid Worker Group**.
+4. Click **Run** to start the job.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_run_runbook1.webp)
+![Run a Runbook](/assets/images/x_autps_azure_auto_ws_run_runbook.webp)
 
-### Working with Verbose Output
+Before the job is started, Automation App checks the Runbook's parameters in Azure. If someone has changed them since you opened the dialog, the dialog is updated and you are asked to confirm again. Values you have entered are kept where they still fit.
 
-By default verbose output is not captured. If you wish to capture verbose output on a Runbook open the Runbook and click "Properties". Then change **Log verbose records** to on and click on **Update**.
+You can follow the job in the job view, or later under [Jobs](/automation-app/jobs/).
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_run_runbook2.webp)
+## Runbook properties
 
-Next click the **Run** button to start the Runbook as described in the section above.
+Click **Properties** to change the Runbook's:
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_run_runbook0.webp)
+- **Description**.
+- **Enable verbose output** and **Enable progress output**. Verbose output is not captured by default. It is recommended to enable it only while testing.
+- **Create incident on failure** and the **Incident template** used. When enabled, an Incident is created automatically if a job of the Runbook fails.
 
-Fill out the input fields and click **Create** to Create a new job.
+Click **Update properties** to save the properties. This does not change the Runbook's code.
 
-![Select Automation Account](/assets/images/x_autps_azure_auto_run_runbook3.webp)
+![Runbook properties](/assets/images/x_autps_azure_auto_ws_properties.webp)
 
-The job will now be executed. Notice that the verbose output from our Runbook is now outputted. It is recommended to enable verbose output only for testing purposes.
+## Delete a Runbook
+
+Click **Delete** in the editor and confirm to delete the Runbook in Azure. When Azure has confirmed the deletion, the Runbook is also removed from ServiceNow.
+
+**Delete** is only available when the Runbook has no unsaved changes, when the Azure application is allowed to delete Runbooks and when your ServiceNow role allows it.
+
+> Notice: Deleting a Runbook also deletes it in Azure and cannot be undone. Your ServiceNow administrator controls who is allowed to delete Runbooks.

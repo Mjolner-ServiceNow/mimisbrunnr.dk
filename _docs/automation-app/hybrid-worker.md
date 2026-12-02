@@ -25,9 +25,13 @@ In **Flow Designer** this is done by selecting the **Hybrid Worker Group**, that
 
 ![Start Runbook using a Hybrid Worker Group from Flow Designer](/assets/images/x_autps_azure_auto_hybrid-worker1.webp)
 
-When working in **Runbook Manager** you can select the **Hybrid Worker Group** after clicking to **Run** or **Test** button by filling out the **Hybrid Worker Group** field. If this field is left at **--None--** then **Runbook** will be execute on **Azure**. Read more about working with **Runbooks** in **Runbook Manager** [here](/automation-app/runbooks/).
+When working in **Runbook Manager** in [Automation Workspace](/automation-app/workspace/) you select the **Hybrid Worker Group** in the **Run on** field after clicking the **Run** or **Test draft** button. If you select **Azure**, the **Runbook** runs in **Azure**. Read more about working with **Runbooks** [here](/automation-app/runbooks/).
+
+![Select a Hybrid Worker Group in Automation Workspace](/assets/images/x_autps_azure_auto_ws_run_runbook.webp)
 
 It is recommended to have more than one **Hybrid Worker** in each **Hybrid Worker Group**, but it is not a requirement.
+
+> Notice: A Hybrid Worker can only take on a limited number of jobs at a time. Read how Automation App handles jobs that Azure suspends because a Hybrid Worker is busy in [Jobs](/automation-app/jobs/#jobs-suspended-by-a-hybrid-worker).
 
 ## How does a Hybrid Worker work
 

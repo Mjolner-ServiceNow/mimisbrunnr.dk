@@ -2,62 +2,64 @@
 layout: single
 title: Azure Automation Variables
 permalink: /automation-app/variables/
-last_modified_at: 2022-10-13T08:16:18+01:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
 ---
 
-Azure Automation Variables are a powerfull and secure way to store variables in your Automation Account. The variables can then be access from multiple Runbooks and centrally managed using **Automation App** and/or the **Azure Portal**
+Azure Automation Variables are a powerful and secure way to store values in your Automation Account. The variables can be accessed from multiple Runbooks and centrally managed using **Automation App** and/or the **Azure Portal**.
+
+You work with variables from the [Editor Tools](/automation-app/editor-tools/) panel in the Runbook editor in Automation Workspace.
 
 ## Create a new variable
 
-You have two options for creating a new Variable using Runbook Manager.
+1. Open a Runbook in [Runbook Manager](/automation-app/runbooks/) and click **Editor tools**.
+2. Select the **Variables** category and click **Create variable**.
+3. Enter a **Name** and an optional **Description**.
+4. Enable **Encrypted** if the value is sensitive. An encrypted value can never be read again from ServiceNow, and a variable cannot be changed between encrypted and not encrypted later.
+5. Enter the **Value (JSON)**, for example `"Hello World"`.
+6. Click **Create variable**.
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_add_variable0.webp)
+![Create a variable](/assets/images/x_autps_azure_auto_ws_create_variable.webp)
 
-From the main menu of Runbook Manager navigate to **Variables** and click on **Create new**.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_add_variable1.webp)
-
-Alternatively you can obtain the same by clicking on **Variables** if you have an open Runbook and then click on **Create new**.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_add_variable2.webp)
-
-In either case a modal will appear in which you can fill in the information around your variable.
+The variable is created in the Automation Account and can be used by all Runbooks in it.
 
 ## Accessing a Variable
 
-Accessing a Variable in a Runbook is very useful. The easiest way to do so is by using the menu to the left.
+1. Open **Editor tools** and select the **Variables** category.
+2. Expand the variable you need.
+3. Click **Insert** next to **Get-AutomationVariable** to insert the command at your cursor.
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_get_variable.webp)
+![Insert a variable](/assets/images/x_autps_azure_auto_ws_get_variable.webp)
 
-1. Click on the variable that you would to get and click on **Get-AutomationVariable**. This will copy a snippet to your clipboard.
-2. Write a variable name and an equal sign, eg. "$var = ".
-3. Paste in the snippet from your clipboard.
+Assign the result to a PowerShell variable, for example:
+
+```powershell
+$var = Get-AutomationVariable -Name "MyVariable"
+```
 
 ## Updating a Variable
 
-You can update a variable when the Runbook executes by using the **Set-AutomationVariable** snippet from the menu.
+You can update a variable while the Runbook runs by inserting the **Set-AutomationVariable** command from **Editor tools**.
 
-You can also edit the value of the variable from the UI.
+You can also change the value of the variable from the workspace:
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_variable0.webp)
+1. Open **Editor tools**, select the **Variables** category and expand the variable.
+2. Click **Modify**.
+3. Enter the new value in **Value (JSON)** and click **Update Azure asset**.
 
-Click on the pencil next to the variable you wish to edit.
+![Modify a variable](/assets/images/x_autps_azure_auto_ws_modify_variable.webp)
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_variable1.webp)
+The value is entered as JSON. Write text in quotes, for example `"Hello"`. Numbers (`42`), booleans (`true`), `null` and JSON objects are written without quotes.
 
-Update the value and click on **Update**.
+For encrypted variables the current value is never shown. Enable **Replace encrypted value** to enter a new value. Otherwise the existing value is kept.
+
+> Notice: The change takes effect immediately in Azure for all Runbooks that use the variable.
 
 ## Delete a variable
 
-It is possible to delete a variable that you no longer need.
+1. Open **Editor tools**, select the **Variables** category and expand the variable.
+2. Click the trash icon next to **Modify** and confirm.
 
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_variable0.webp)
-
-Click on the pencil icon next to the variable you wish to delete.
-
-![Click on Dashboard](/assets/images/x_autps_azure_auto_update_variable1.webp)
-
-Click the **Delete** button.
+> Notice: Runbooks that use the variable will fail when they run until the variable is created again.

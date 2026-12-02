@@ -2,7 +2,7 @@
 layout: single
 title: ServiceNow Flow Designer
 permalink: /automation-app/flow-designer/
-last_modified_at: 2022-10-28T08:16:18+01:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
@@ -48,13 +48,21 @@ Select **Action** and pick **Automation App** -> **Start job**.
 
 ![Fill out start job action form](/assets/images/x_autps_azure_auto_flow_add_action1.webp)
 
-1. Under Runbook select the **Hello-World** Runbook that we created in the [Create a Runbook](/runbooks/#create-a-runbook) section.
+1. Under Runbook select the **Hello-World** Runbook that we created in the [Create a Runbook](/automation-app/runbooks/#create-a-runbook) section.
 2. Set the input format to **Auto**.
 3. Insert something in the **Input** field. In most cases you would drag something in from the preceding actions, but in this case we just input a string. If there were more than one input parameter needed you can separate each input by using "\|",";", or ",". You can also supply a JSON string as the input.
 4. For Requested Items we recommend that you input the Requested Items record as the Parent. This way you have easy access to related jobs from the Requested Items form.
-5. Insert the figures for the **Average manual time to complete** as well as the **Average manual lead time to complete** to support accurate reporting. See the [Reporting](/reporting) section for more details.
+5. Insert the figures for the **Average manual time to complete** as well as the **Average manual lead time to complete** to support accurate reporting. See the [Dashboard](/automation-app/reporting/) section for more details.
 
 > MSP Notice: If you are using Domain Separation the predefined action "Start job" will only work as long as the Flow is in the global domain. To use a Flow in any other domain you must create your own custom action for that domain.
+
+Before the job is started, Automation App checks the Runbook's current parameters in Azure. If the input does not match, for example because a required parameter has been added, the job fails with an explanation instead of running with the wrong input. Named JSON input is the most robust input format.
+
+## Start a job from an Alias
+
+If you move your Flows between instances that use different Automation Accounts, use an [Alias](/automation-app/aliases/) instead of selecting the Runbook directly.
+
+Select **Action** and pick **Automation App** -> **Start job from Alias**, and select the alias instead of a Runbook. The rest of the action works like **Start job**. When the Flow runs, the Runbook that the alias is mapped to on the current instance is started.
 
 ## Working with Job Output
 
@@ -79,6 +87,8 @@ Select **Automation App** -> **Get output variable**.
 2. Enter the name of the variable that you wish to get.
 
 You can optionally set this action to fail if it cannot find the variable that you are looking for.
+
+If the variable is not found right away, the action waits briefly and tries once more before it returns. Because of this, use **Get output variable** in a Flow, not in a script that needs an immediate answer.
 
 ![Click on Tenants](/assets/images/x_autps_azure_auto_flow_get_output3.webp)
 

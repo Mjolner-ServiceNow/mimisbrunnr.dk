@@ -57,9 +57,9 @@ With authentication out of the way, authorization determines what actions Automa
 
 Automation App comes with following build-in roles that you can assign your ServiceNow users:
 
-- Automation App Reader: Offers read-only access to Runbooks.
-- Automation App User: Allows working with Runbooks and other assets.
-- Automation App Admin: Provides full access, including configuration settings.
+- Automation App Reader (**x_autps_azure_auto.read_only**): Offers read-only access to jobs and their output.
+- Automation App User (**x_autps_azure_auto.user**): Allows working with Runbooks and other assets in Automation Workspace.
+- Automation App Admin (**x_autps_azure_auto.admin**): Provides full access, including configuration settings and repository connections.
 
 Always have in mind that any user in ServiceNow with the **admin** role will be able to obtain any of the above roles.
 
@@ -67,9 +67,9 @@ Always have in mind that any user in ServiceNow with the **admin** role will be 
 
 Assigning the Contributor role in Azure unlocks full functionality but might not always be necessary. Customizing the Automation App's privileges can reduce security risks without sacrificing key capabilities.
 
-For instance, if you want the Automation App to only start jobs on a specific Automation Account, you can achieve this by revoking the Contributor role and assigning only the Automation Operator role to that account.
+For instance, if you want the Automation App to only start jobs on a specific Automation Account, you can achieve this by revoking the Contributor role and assigning the **Reader** and **Automation Job Operator** roles on that account. Automation Workspace detects this and only offers to view and run published Runbooks. See [Required permissions](/automation-app/azure-setup/#required-permissions) for a full list.
 
-It's important to note that editing an Automation Runbook can be done using tools other than the Automation App. This can be useful if you prefer not to allow your ServiceNow admins to edit certain Runbooks, or if you want to include team members who are more comfortable working directly in Visual Studio Code or other similar tools they're more accustomed to.
+It's important to note that editing an Automation Runbook can be done using tools other than the Automation App. You can also keep your Runbooks in Git and pull them into ServiceNow using [Source Control](/automation-app/source-control/). Use a personal access token that can only read the repository. This can be useful if you prefer not to allow your ServiceNow admins to edit certain Runbooks, or if you want to include team members who are more comfortable working directly in Visual Studio Code or other similar tools they're more accustomed to.
 
 
 ## Making Informed Security Decisions

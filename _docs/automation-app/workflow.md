@@ -2,7 +2,7 @@
 layout: single
 title: ServiceNow Workflow
 permalink: /automation-app/workflow/
-last_modified_at: 2022-10-24T08:16:18+01:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
@@ -10,13 +10,13 @@ toc: true
 
 It is possible to start and follow up on Jobs using the workflow engine of. To do so you need to use scripts to start a Job. The result will be a record on the Job table similar to what we did in the previous chapters.
 
-![Click on Tenants](/assets/images/x_autps_azure_auto_workflow_copy_sysid.webp)
+Before we can implement a Runbook in a Workflow, we first need to know the sys_id of the Runbook. Type `x_autps_azure_auto_runbook.list` in the Navigator filter and press Enter to open the list of Runbooks. Right-click the Runbook you want to use and select **Copy sys_id**. Keep it in your clipboard or save it to a text editor.
 
-Before we can implement a Runbook in a Workflow, we first need to know a few things about the Runbook. Open "Runbook Manager" as described in the section "Edit a Runbook" and locate the Runbook that you wish to implement in your workflow. Click the "Copy" icon next to it to copy a snippet to your clipboard.
+If the job should run on a Hybrid Worker Group, copy the sys_id of the group from `x_autps_azure_auto_hybrid_worker_group.list` in the same way.
 
-![Click on Tenants](/assets/images/x_autps_azure_auto_workflow_module.webp)
+![Open Workflow Editor](/assets/images/x_autps_azure_auto_workflow_module.webp)
 
-Keep the snippet in your clipboard or save it to a text editor. Then open "Workflow Editor" in the main application menu to the left.
+Then open "Workflow Editor" in the main application menu to the left.
 
 For this demonstration we will create a new Workflow, but you can add the steps below to any of your existing Workflows if these run on a table extending the Task table.
 
@@ -36,19 +36,27 @@ Next drag a "Run Script" action to the canvas by selecting and dragging it from 
 
 ![Click on Tenants](/assets/images/x_autps_azure_auto_workflow_start_job.webp)
 
-Give the activity a name. In this example we call it "Execute Runbook". Then paste in the code snippet that you copied earlier in this chapter.
+Give the activity a name. In this example we call it "Execute Runbook". Then enter the following script:
+
+```javascript
+var runOn = null;
+var parameters = {};
+parameters.testInput = 'Hello World'; // Modify your input here
+var runbook = new x_autps_azure_auto.AzureRunbook('e7636ecedb0d9740e61a5040cf961988');
+workflow.scratchpad.jobsysid = runbook.createJob(parameters, runOn);
+```
 
 Here is an explanation of the code:
 
-**Line 1**: Here we set the “runOn” for the job. This needs to be the System_ID of the Hybrid Worker Group on which you would like the job to run on. For demonstration we set this to "null" as we do not wish to run this on a Hybrid Worker Group.
+**Line 1**: Here we set the "runOn" for the job. This must be the sys_id of the Hybrid Worker Group that the job should run on. We set it to "null" to run the job in Azure.
 
-**Line 2**: Here we set the “runAs” for the job. Like "runOn" this needs to be a System_ID of a Credentials object in Azure. Use this if you want the job to run as a different user than the default user. We will use "null" to leave it to default for this demonstration.
+**Line 2 – 3**: Here we create the parameters object. Add a line for each input parameter of the Runbook. Consult the Runbook to see what input is required.
 
-**Line 3 – 5**: Here we create the parameters object. You can add as many as you like. Consult the Runbook to see what input is required.
+**Line 4**: Here we create the runbook object. Replace e7636ecedb0d9740e61a5040cf961988 with the sys_id of the "Hello-World" Runbook that you copied earlier.
 
-**Line 6**: Here we create the runbook object. The guide, e7636ecedb0d9740e61a5040cf961988, is the System_ID of the runbook in ServiceNow that we want to execute. This is where you paste the System_ID of the "Hello-World" Runbook that we copied earlier.
+**Line 5**: Here we create the job and save its sys_id in the workflow scratchpad, so we can follow up on the job status.
 
-**Line 7**: Here we create the job and assigned a variable to the workflow scratchpad. You do not need to assign the variable, but if you do so you get an easy way of following up on the job status.
+Before the job is started, Automation App checks the Runbook's current parameters in Azure. If the parameters no longer match, the job fails with an explanation instead of running with the wrong input.
 
 To follow up on when the Job completes, we need to add a "Wait for condition" activity.
 
@@ -58,17 +66,27 @@ Locate the "Wait for condition" activity and drag it to the canvas.
 
 ![Click on Tenants](/assets/images/x_autps_azure_auto_workflow_wait_for_add2.webp)
 
-Give the activity a name, e.g., "Wait for job completion" and enter the code as shown above.
+Give the activity a name, e.g., "Wait for job completion" and enter the following script:
+
+```javascript
+var job = new GlideRecord('x_autps_azure_auto_job');
+answer = false;
+if (job.get(workflow.scratchpad.jobsysid)) {
+    if (job.active == 'false') {
+        answer = true;
+    }
+}
+```
 
 Here is an explanation of what the code does:
 
-**Line 1**: We create a new GlideRecord object on the Job table
+**Line 1**: We create a new GlideRecord object on the Job table.
 
-**Line 2**: We set the default answer to false
+**Line 2**: We set the default answer to false.
 
-**Line 3**: If we can get a record matching the System_ID that we created in the previous step we do further investigation
+**Line 3**: If we can get the job that we created in the previous step, we investigate further.
 
-**Line 4 – 5**: If the status of the job is "Failed" or "Completed" we set the answer to true, meaning that the job has now completed.
+**Line 4 – 5**: When the job is no longer active, it has finished, and we set the answer to true. Check the job's **Status** afterwards to see whether it completed or failed.
 
 Click "Submit" to add the "Wait for condition" to your workflow.
 

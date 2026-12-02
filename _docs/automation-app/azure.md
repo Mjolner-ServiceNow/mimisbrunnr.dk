@@ -3,7 +3,7 @@ layout: single
 title: Microsoft Azure Setup
 excerpt: "Instructions for how to setup access and create needed assets in Microsoft Azure"
 permalink: /automation-app/azure-setup/
-last_modified_at: 2023-01-23,T14:21:18-04:00
+last_modified_at: 2026-10-28T10:00:00+01:00
 sidebar:
   nav: "aa"
 toc: true
@@ -100,6 +100,24 @@ Click on "+ Add" button at the top of the page and select "Add role assignment".
 ![Add role assignment](/assets/images/x_autps_azure_auto_setup_iam3.webp)
 
 Select "Contributor" under "Role". Next search for the ServiceNow application that we previously created and select it. Then click "Save".
+
+### Required permissions
+
+The **Contributor** role gives Automation App access to all its features. If you prefer to give the app fewer permissions, these are the permissions used by the different features:
+
+| Feature | Azure permission |
+| --- | --- |
+| Check the app's own access in Automation Workspace | `Microsoft.Authorization/permissions/read` |
+| Import Automation Accounts, Runbooks, jobs and assets | Read access to the Automation Account, for example the **Reader** role |
+| Import runtime environments | `Microsoft.Automation/automationAccounts/runtimeEnvironments/read` |
+| Import runtime environment packages | `Microsoft.Automation/automationAccounts/runtimeEnvironments/packages/read` |
+| Start jobs from published Runbooks | For example the **Automation Job Operator** role |
+| Resume jobs suspended by a Hybrid Worker | `Microsoft.Automation/automationAccounts/jobs/resume/action` |
+| Create, edit, test, publish and delete Runbooks, and modify assets | Write access to the Automation Account, for example the **Contributor** role |
+
+All the read permissions above are included in the **Reader** role, and the job permissions are included in the **Automation Job Operator** role. An app that has **Reader** and **Automation Job Operator** can therefore import everything and run published Runbooks, but cannot change them.
+
+Automation Workspace checks the app's permissions and only offers the actions that the app is allowed to perform. See [Azure permissions in the workspace](/automation-app/workspace/#azure-permissions-in-the-workspace).
 
 ## Summary and notes
 

@@ -8,6 +8,39 @@ sidebar:
 toc: true
 ---
 
+## 4.0.11 (upcoming)
+
+Meet **Automation Workspace** 🚀 Version 4.0 replaces Runbook Manager with a brand-new ServiceNow workspace that brings everything in Automation App together in one place. Read the [Automation Workspace overview](/automation-app/workspace/) and the [upgrade notes](/automation-app/upgrade-instructions/#upgrading-to-version-40) before you upgrade.
+
+### Automation Workspace
+
+- 📊 **Dashboard**: a new dashboard with job outcomes, manual effort saved and lead time eliminated, filtered by Automation Account and period. Click a chart to see the underlying jobs.
+- 🧑‍💻 **Runbook Manager**: a new list of Runbooks with state counts, filters and execution details, and a new editor with an explicit Edit, Save draft, Test draft and Publish lifecycle.
+- 🔍 **Compare**: see your draft and the published version side by side before you publish.
+- ✨ **Code completion**: suggestions for cmdlets and their parameters while you write PowerShell.
+- 🧰 **Editor tools**: a searchable panel with cmdlets, Runbooks, variables, credentials, certificates and templates that you insert at your cursor.
+- 🔗 **Aliases**: map an alias to a different Runbook on each instance and start it from Flow Designer with **Start job from Alias**.
+- ⏱️ **Jobs**: a new job list with counts and filters, and a job view with live output and extracted output variables.
+- ⚙️ **Setup**: configure applications, tenants, certificates, scheduled imports and Automation Account settings in the workspace.
+- ℹ️ **Help & Support** directly in the workspace.
+
+### New features
+
+- 🧱 **Runtime Environments**: runtime environments and their packages are now imported, and new Runbooks are created in a runtime environment.
+- 🩺 **Module and cmdlet health**: find runtime environments that use deprecated or retired modules such as AzureAD, MSOnline and AzureRM.
+- 🌿 **Source control**: pull Runbook code from GitHub or Azure DevOps into the editor.
+- 🔐 **Azure permission awareness**: the workspace only offers the actions that the Azure app registration is allowed to perform. This makes it possible to run the app with, for example, the Reader and Automation Job Operator roles.
+- 📦 **Import set staging**: stage imported inventory for your own IntegrationHub ETL integrations.
+
+### Improvements
+
+- ✅ Jobs are only started when the input matches the Runbook's current parameters in Azure.
+- 🔁 Jobs suspended because a Hybrid Worker was busy are now resumed automatically where Azure supports it, or failed clearly so your Flows can react.
+- 🌩️ Temporary Azure outages and throttling no longer block ServiceNow. Reads are retried in the background, and changes are never repeated automatically.
+- ⏳ **Get output variable** waits briefly for output that has not been saved yet.
+- 🛡️ Stricter permission checks on Runbook deletion and on certificate uploads.
+
+
 ## 3.1.4 October 27th, 2025
 
 Great news! 🎉
