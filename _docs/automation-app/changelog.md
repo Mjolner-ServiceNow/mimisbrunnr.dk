@@ -8,7 +8,7 @@ sidebar:
 toc: true
 ---
 
-## 4.0.11 (upcoming)
+## 4.0.17 December 8th, 2026
 
 Meet **Automation Workspace** 🚀 Version 4.0 replaces Runbook Manager with a brand-new ServiceNow workspace that brings everything in Automation App together in one place. Read the [Automation Workspace overview](/automation-app/workspace/) and the [upgrade notes](/automation-app/upgrade-instructions/#upgrading-to-version-40) before you upgrade.
 
@@ -40,6 +40,9 @@ Meet **Automation Workspace** 🚀 Version 4.0 replaces Runbook Manager with a b
 - ⏳ **Get output variable** waits briefly for output that has not been saved yet.
 - 🛡️ Stricter permission checks on Runbook deletion and on certificate uploads.
 
+## 3.1.9 September 23rd, 2026
+
+This version enables support for Australia release
 
 ## 3.1.4 October 27th, 2025
 
